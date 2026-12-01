@@ -55,5 +55,5 @@ fwriteWeb(d.plot, file.path(g$d$wd, "electricity", "generation-hourly-seasons.cs
 # The charts show the last year with all seasons first, the years are the
 # entries of the year of the charts
 c.default = d.plot[, .(seasons = uniqueN(season)), by = period][seasons == 4, max(period)]
-for (def in c("electricity/generation-hourly-seasons.json", "electricity/generation-hourly-radial.json"))
-    setDefText(def, "globals", c.default, key = "period")
+# (in the parent of both, generation-hourly-seasons.json and -radial.json)
+setDefText("electricity/_generation-hourly.json", "globals", c.default, key = "period")
