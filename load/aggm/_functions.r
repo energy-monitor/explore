@@ -44,7 +44,11 @@ getGasConsumption = function(startDate, endDate = Sys.Date()) {
         add_headers(headers)
     )
 
-    token = xml_text(xml_children(xml_children(content(return_token))))[2]
+    # Parse the body ourselves: since about 22 Nov 2026 the Authenticate endpoint
+    # sends its XML as text/plain, for which content() returns a string
+    asXml = function(response) read_xml(content(response, as = "text", encoding = "UTF-8"))
+
+    token = xml_text(xml_find_first(asXml(return_token), "/response/metadata/accessToken"))
 
     return_timeseries = POST(
         "https://agimos.aggm.at/datenmanagementApi/PublicInterface",
@@ -52,7 +56,7 @@ getGasConsumption = function(startDate, endDate = Sys.Date()) {
         add_headers(headers)
     )
 
-    xml_timeseries = content(return_timeseries)
+    xml_timeseries = asXml(return_timeseries)
 
     from = xml_text(
         xml_find_all(xml_timeseries, "/response/payload/timeseriesData/timeseries/dataSet/data/from")
