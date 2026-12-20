@@ -50,6 +50,8 @@ d.plot[, road := factor(road, c.roads)]
 d.plot[, vehicle := factor(vehicle, c("all", "heavy", "light"))]
 dates2PlotDates(d.plot)
 
+# the base year as a column, the subtitles name it (a hidden control of it in
+# traffic.json and traffic-years.json)
 fwriteWeb(d.plot[year >= min(yearsShown())][order(road, vehicle, date), .(
-    road, vehicle, date, value, stations, year, date20
+    road, vehicle, date, value, stations, year, date20, base = c.base.year
 )], file.path(g$d$wd, "mobility", "traffic.csv"))
