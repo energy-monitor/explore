@@ -50,10 +50,11 @@ setcolorder(d.plot, c("period", "season", "hour", "source.group", "value", "valu
 # reaches 24 Uhr, the radial one has 24 at the angle of 0
 d.plot = rbind(d.plot, d.plot[hour == 0][, hour := 24L])
 
-fwriteWeb(d.plot, file.path(g$d$wd, "electricity", "generation-hourly-seasons.csv"))
-
 # The charts show the last year with all seasons first, the years are the
-# entries of the year of the charts
+# entries of the year of the charts: the column period.default names it
+# (`values.default` of the control in the parent of both,
+# _generation-hourly.json)
 c.default = d.plot[, .(seasons = uniqueN(season)), by = period][seasons == 4, max(period)]
-# (in the parent of both, generation-hourly-seasons.json and -radial.json)
-setDefText("electricity/_generation-hourly.json", "globals", c.default, key = "period")
+d.plot[, period.default := c.default]
+
+fwriteWeb(d.plot, file.path(g$d$wd, "electricity", "generation-hourly-seasons.csv"))
